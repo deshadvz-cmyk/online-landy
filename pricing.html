@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vivora Agency - صفحة الباقات</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&family=Montserrat:wght=400;700;800;900&display=swap" rel="stylesheet">
+
+
+    <style>
+        /* ---------------------------------------------------- */
+        /* --- 1. GLOBAL & COLOR VARIABLES (Monochromatic) --- */
+        /* ---------------------------------------------------- */
+        :root {
+            --primary-bg: #FFFFFF;
+            --secondary-bg: #F0F0F0;
+            --text-color: #222222;
+            --highlight-color: #000000;
+            --accent-color: #333333; 
+            --light-gray: #777777;
+            --dark-gray: #444444;
+            --border-color: #D0D0D0;
+            --card-width: 360px; 
+            --card-height: 520px; 
+            --card-margin: 40px; 
+            --slide-speed: 0.7s;
+            --slide-easing: cubic-bezier(0.25, 0.46, 0.45, 0.94); 
+            --side-card-btn-bg: #f5f5f5; 
+            --side-card-btn-text: #555555;
+            --side-card-btn-border: #e0e0e0;
+
+            --font-headings: 'Cairo', 'Montserrat', sans-serif;
+            --font-body: 'Cairo', sans-serif; /* تم توحيد الخط للجسم */
+        }
+
+        /* ---------------------------------------------------- */
+        /* --- 2. BASE STYLES & HEADER & NAVBAR (Consistent) --- */
+        /* ---------------------------------------------------- */
+        body {
+            font-family: var(--font-body);
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            direction: rtl;
+            overflow-x: hidden; 
+        }
+        .h1, .h2, .h3, .h4, .h5, .h6, h1, h2, h3, h4, h5, h6 {
+            font-family: var(--font-headings);
+            font-weight: 800; /* تم توحيد الوزن */
+        }
+        header {
+            background-color: var(--primary-bg);
+            padding-top: 20px;
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+        .navbar-brand {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2.5em;
+            font-weight: 800;
+            color: var(--highlight-color) !important;
+            display: block;
+            margin-bottom: 15px;
+        }
+        .navbar-collapse {
+            justify-content: center !important;
+        }
+        .nav-link {
+            color: var(--dark-gray) !important;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            padding: 8px 15px !important;
+            border-radius: 8px;
+            border: 1px solid transparent; 
+        }
+        .nav-link:hover, .nav-link.active {
+            color: var(--highlight-color) !important;
+            background-color: var(--secondary-bg);
+            border-color: var(--accent-color);
+        }
+        .nav-link.active[href="pricing.html"] { /* إبراز الرابط النشط لصفحة الباقات */
+            background-color: var(--secondary-bg); 
+            color: var(--highlight-color) !important;
+            border-color: var(--accent-color);
+        }
+
+        /* ---------------------------------------------------- */
+        /* --- 3. PRICING SECTION & SLIDER STYLES --- */
+        /* ---------------------------------------------------- */
+        .pricing-hero {
+            padding: 100px 0 50px;
+            background-color: var(--primary-bg);
+            text-align: center;
+        }
+        .pricing-hero h1 {
+            font-size: 3.5em;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+        .pricing-hero p {
+            font-size: 1.25em;
+            color: var(--dark-gray); 
+            max-width: 800px;
+            margin: 0 auto;
+            font-family: var(--font-body);
+        }
+        
+        .slider-wrapper {
+            padding: 50px 0 100px;
+            background-color: var(--primary-bg); 
+        }
+        .dynamic-slider-container {
+            position: relative;
+            width: 100%; 
+            overflow: hidden; 
+            max-width: none; 
+            margin: 0; 
+            user-select: none;
+            padding-bottom: 50px;
+        }
+        .dynamic-slider {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: calc(var(--card-height) + 120px); 
+            position: relative;
+            cursor: grab;
+            will-change: transform;
+        }
+
+        /* ** بطاقة الباقة (Pricing Card) - الأساس ** */
+        .price-card {
+            background-color: var(--primary-bg);
+            border-radius: 10px; 
+            padding: 25px; 
+            width: var(--card-width);
+            height: var(--card-height);
+            box-sizing: border-box;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); 
+            border: 1px solid var(--border-color);
+            position: absolute;
+            transition: all var(--slide-speed) var(--slide-easing);
+            top: 0; bottom: 0; margin: auto;
+            display: flex;
+            flex-direction: column; 
+            text-align: right; 
+            justify-content: space-between; 
+        }
+        
+        /* ** الكرت النشط (المركزي) - واضح وكبير ** */
+        .price-card[data-pos="0"] {
+            border: 2px solid var(--highlight-color) !important; 
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2) !important; 
+        }
+        
+        /* ** الكروت الجانبية والأبعد ** */
+        .price-card[data-pos="1"], 
+        .price-card[data-pos="-1"],
+        .price-card[data-pos="2"], 
+        .price-card[data-pos="-2"] {
+            border-color: var(--border-color) !important;
+        }
+
+        /* ** تصميم المحتوى الداخلي ** */
+        .price-card .price-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+        .price-card .price-header .price-amount {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2.5em; 
+            font-weight: 900;
+            color: var(--dark-gray);
+            line-height: 1;
+        }
+        .price-card .price-header .price-amount small {
+            font-size: 0.5em;
+            font-weight: 600;
+            vertical-align: top;
+            margin-right: 5px;
+            color: var(--light-gray);
+        }
+
+        .price-card h3 {
+            font-family: var(--font-headings);
+            font-size: 1.8em; 
+            color: var(--highlight-color);
+            margin-bottom: 15px;
+            font-weight: 800;
+            text-align: right;
+            flex-grow: 0; 
+        }
+        .price-card .service-description {
+            font-family: var(--font-body);
+            font-size: 1em;
+            color: var(--dark-gray);
+            margin-bottom: 30px;
+            line-height: 1.6;
+            text-align: right;
+            flex-grow: 1; 
+        }
+        
+        /* ** تصميم الأزرار ** */
+        .price-card .btn-primary {
+            background-color: var(--highlight-color); 
+            border-color: var(--highlight-color);
+            color: var(--primary-bg);
+            padding: 12px 25px;
+            font-weight: 700;
+            border-radius: 5px; 
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: auto; 
+        }
+        .price-card[data-pos="0"] .btn-primary {
+            background-color: var(--highlight-color);
+            border-color: var(--highlight-color);
+            color: var(--primary-bg);
+        }
+        .price-card[data-pos="0"] .btn-primary:hover {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+        .price-card:not([data-pos="0"]) .btn-primary {
+            background-color: var(--side-card-btn-bg);
+            border-color: var(--side-card-btn-border);
+            color: var(--side-card-btn-text);
+            box-shadow: none;
+        }
+        .price-card:not([data-pos="0"]) .btn-primary:hover {
+            background-color: var(--secondary-bg);
+            color: var(--dark-gray);
+        }
+
+        /* ** أزرار التنقل ** */
+        .slider-controls {
+            position: absolute;
+            top: 50%;
+            left: 0; 
+            right: 0; 
+            display: flex;
+            justify-content: space-between;
+            transform: translateY(-50%);
+            z-index: 50; 
+            pointer-events: none; 
+            padding: 0 10vw; 
+        }
+        .slider-controls button {
+            pointer-events: auto; 
+            background-color: var(--primary-bg);
+            color: var(--highlight-color);
+            border: 1px solid var(--border-color); 
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1); 
+            transition: all 0.3s ease;
+            width: 45px; height: 45px; border-radius: 5px; 
+            display: flex; align-items: center; justify-content: center;
+        }
+        .slider-controls button:hover {
+            background-color: var(--highlight-color);
+            color: var(--primary-bg);
+            border-color: var(--highlight-color);
+            transform: scale(1.05); 
+            box-shadow: 0 5px 12px rgba(0,0,0,0.15);
+        }
+
+        /* ---------------------------------------------------- */
+        /* --- 4. FOOTER (Consistent) --- */
+        /* ---------------------------------------------------- */
+        footer { 
+            background-color: var(--highlight-color); 
+            color: var(--secondary-bg); 
+            padding-top: 60px;
+            font-size: 0.95em;
+        }
+        footer h4 {
+            color: var(--primary-bg); 
+            font-weight: 800;
+            font-size: 1.4em;
+            margin-bottom: 25px;
+            position: relative;
+        }
+        footer h4::after {
+            content: '';
+            display: block;
+            width: 40px;
+            height: 3px;
+            background: var(--primary-bg); 
+            margin-top: 8px;
+            margin-right: 0; 
+        }
+        .footer-link {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: color 0.3s, padding-right 0.3s;
+            display: block;
+            margin-bottom: 10px;
+        }
+        .footer-link:hover {
+            color: var(--primary-bg);
+            padding-right: 8px; 
+        }
+        .social-icons a {
+            color: var(--primary-bg); 
+            font-size: 1.8em;
+            margin-left: 20px;
+            opacity: 0.8;
+            transition: color 0.3s, transform 0.3s, opacity 0.3s;
+        }
+        .social-icons a:hover {
+            color: var(--secondary-bg);
+            transform: translateY(-5px) scale(1.1);
+            opacity: 1;
+        }
+        /* ** تم تعديل تنسيق طرق الدفع ليطابق صفحة التواصل ** */
+        .payment-methods {
+            display: flex; 
+            align-items: center; 
+            justify-content: flex-start; /* تبدأ من اليمين (في اتجاه RTL) */
+            flex-wrap: wrap; 
+            margin-top: 15px; 
+        }
+        .payment-methods img {
+            width: 40px; /* تصغير حجم الصور قليلاً */
+            height: 30px; 
+            object-fit: contain; 
+            margin-left: 12px; 
+            opacity: 0.8; 
+            transition: opacity 0.3s;
+        }
+        .payment-methods img:hover { 
+            opacity: 1; 
+        }
+        /* ** إزالة تنسيق طرق الدفع المخصص الذي يتعارض مع التصميم الموحد ** */
+        /* .payment-methods h4 { ... } */
+
+
+        .copyright {
+            background-color: var(--highlight-color); 
+            padding: 20px 0;
+            margin-top: 50px;
+            text-align: center;
+            border-top: none;
+        }
+        .copyright p {
+            margin: 0;
+            color: var(--secondary-bg);
+            font-weight: 400;
+        }
+        
+        /* ---------------------------------------------------- */
+        /* --- 5. Responsive adjustments --- */
+        /* ---------------------------------------------------- */
+        @media (max-width: 992px) {
+            .pricing-hero h1 {
+                font-size: 3em;
+            }
+        }
+        @media (max-width: 768px) {
+            .pricing-hero {
+                padding: 60px 0 30px;
+            }
+            .pricing-hero h1 {
+                font-size: 2.2em;
+            }
+            .dynamic-slider {
+                height: 580px; 
+            }
+            .price-card {
+                width: 300px; 
+                height: 480px; 
+                padding: 20px;
+            }
+            .price-card .price-header .price-amount {
+                font-size: 2em;
+            }
+            .price-card h3 {
+                font-size: 1.5em;
+            }
+            .price-card .service-description {
+                font-size: 0.9em;
+            }
+            .slider-controls {
+                padding: 0 10px;
+            }
+        }
+        @media (max-width: 576px) {
+            .price-card {
+                width: 280px; 
+                height: 460px; 
+            }
+            .dynamic-slider {
+                height: 560px;
+            }
+            .price-card h3 {
+                font-size: 1.8em;
+            }
+            .slider-controls {
+                padding: 0 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <a class="navbar-brand" href="index.html">VIVORA AGENCY</a>
+        </div>
+        <nav class="navbar navbar-expand-lg navbar-light bg-light sticky-top">
+            <div class="container">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav">
+                        <li class="nav-item"><a class="nav-link" href="index.html">الرئيسية</a></li>
+                        <li class="nav-item"><a class="nav-link" href="index.html#team">فريق العمل</a></li>
+                        <li class="nav-item"><a class="nav-link active" aria-current="page" href="pricing.html">الباقات</a></li>
+                        <li class="nav-item"><a class="nav-link" href="index.html#portfolio">أعمالنا</a></li>
+                        <li class="nav-item"><a class="nav-link" href="index.html#about">من نحن</a></li>
+                        <li class="nav-item"><a class="nav-link" href="contact.html">اتصل بنا</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="pricing-hero">
+            <div class="container">
+                <h1>خدماتنا المميزة</h1>
+                <p>اكتشف مجموعة متنوعة من الخدمات الاحترافية المصممة لنمو مشروعك. اختر ما يناسب احتياجك أو اطلب عرض سعر مخصص.</p>
+            </div>
+        </section>
+
+        <section class="slider-wrapper">
+            <div class="dynamic-slider-container" id="sliderContainer">
+                <div class="dynamic-slider" id="pricingSlider">
+                    
+                    <div class="price-card" data-category="design">
+                        <div class="price-header">
+                            <span class="price-amount"><small>ريال</small> 800</span>
+                        </div>
+                        <h3>تصميم شعار احترافي</h3>
+                        <p class="service-description">تصميم شعار احترافي يعكس هويتك، بناء دليل استخدام مبسط للعلامة التجارية، تسليم جميع الملفات المصدرية.</p>
+                        <a href="contact.html?service=logo" class="btn btn-primary">اطلب الآن</a>
+                    </div>
+                    
+                    <div class="price-card" data-category="website">
+                        <div class="price-header">
+                            <span class="price-amount"><small>ريال</small> 1200</span>
+                        </div>
+                        <h3>تطوير موقع إلكتروني</h3>
+                        <p class="service-description">بناء موقع إلكتروني متكامل وسريع الاستجابة مع تصميم عصري يناسب جميع الأجهزة. يتضمن نظام إدارة محتوى سهل الاستخدام وتضمين محركات البحث SEO.</p>
+                        <a href="contact.html?service=website" class="btn btn-primary">اطلب الآن</a>
+                    </div>
+
+                    <div class="price-card" data-category="social">
+                        <div class="price-header">
+                            <span class="price-amount"><small>ريال</small> 800</span>
+                        </div>
+                        <h3>إدارة حسابات التواصل الاجتماعي</h3>
+                        <p class="service-description">إدارة حساباتك على منصات التواصل الاجتماعي، إنشاء محتوى جذاب وتصميمات احترافية، تحليل الأداء وتقديم تقارير شهرية.</p>
+                        <a href="contact.html?service=social" class="btn btn-primary">اطلب الآن</a>
+                    </div>
+
+                    <div class="price-card" data-category="marketing">
+                        <div class="price-header">
+                            <span class="price-amount"><small>ريال</small> 1500</span>
+                        </div>
+                        <h3>التسويق بالمحتوى</h3>
+                        <p class="service-description">بناء استراتيجية محتوى متكاملة تستهدف الجمهور المناسب، كتابة مقالات احترافية متوافقة مع محركات البحث، وتوزيع المحتوى على القنوات الفعالة.</p>
+                        <a href="contact.html?service=marketing" class="btn btn-primary">اطلب الآن</a>
+                    </div>
+                    
+                </div>
+                <div class="slider-controls">
+                    <button id="prevBtn" title="الباقة السابقة"><i class="fas fa-chevron-right"></i></button>
+                    <button id="nextBtn" title="الباقة التالية"><i class="fas fa-chevron-left"></i></button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="row pb-4">
+                <div class="col-md-4 mb-4">
+                    <h4>VIVORA AGENCY</h4>
+                    <p class="text-white-50">وكالة إبداعية متخصصة في بناء الهويات المرئية وتطوير الحلول الرقمية، نسعى لتحقيق التميز لعملائنا.</p>
+                    <div class="social-icons">
+                        <a href="#" aria-label="فيسبوك"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" aria-label="تويتر"><i class="fab fa-twitter"></i></a>
+                        <a href="#" aria-label="انستغرام"><i class="fab fa-instagram"></i></a>
+                        <a href="#" aria-label="لينكدإن"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h4>خدماتنا</h4>
+                    <ul>
+                        <li><a href="#" class="footer-link">تصميم المواقع</a></li>
+                        <li><a href="#" class="footer-link">التسويق الرقمي</a></li>
+                        <li><a href="#" class="footer-link">تطبيقات الجوال</a></li>
+                        <li><a href="#" class="footer-link">الهوية البصرية</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h4>روابط سريعة</h4>
+                    <ul>
+                        <li><a href="#" class="footer-link">سياسة الخصوصية</a></li>
+                        <li><a href="#" class="footer-link">شروط الاستخدام</a></li>
+                        <li><a href="#" class="footer-link">الأسئلة الشائعة</a></li>
+                        <li><a href="#" class="footer-link">المدونة</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-2 mb-4">
+                    <h4>طرق الدفع</h4>
+                    <div class="payment-methods">
+                        <img src="https://www.paypalobjects.com/webstatic/mktg/logo/pp_cc_mark_111x69.jpg" alt="PayPal">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/0/04/Visa.svg" alt="Visa">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/b/b7/MasterCard_Logo.svg" alt="MasterCard">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="copyright">
+            <div class="container">
+                <p class="m-0 text-white-50">&copy; 2024 VIVORA AGENCY | جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const slider = document.getElementById('pricingSlider');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            const allCards = Array.from(slider.children);
+            let filteredCards = allCards;
+            let currentIndex = 1; 
+            
+            let isDragging = false;
+            let startPos = 0;
+            let currentTranslate = 0;
+            let animationID;
+
+            const style = getComputedStyle(document.body);
+            const getCssVariable = (name) => {
+                const value = style.getPropertyValue(name);
+                return parseFloat(value.replace(/px|s|vw/g, '')) || 0;
+            };
+
+            // 1. Slider Logic
+            function updateSlider() {
+                const numCards = filteredCards.length;
+                if (numCards === 0) return;
+                
+                const cardWidth = getCssVariable('--card-width');
+                const cardMargin = getCssVariable('--card-margin');
+                const slideOffsetFactor = 1.0; 
+                const totalCardOffset = (cardWidth + cardMargin) * slideOffsetFactor; 
+                
+                filteredCards.forEach((card, index) => {
+                    let pos = index - currentIndex; 
+
+                    // Circular navigation logic
+                    if (pos > numCards / 2) {
+                        pos -= numCards;
+                    } else if (pos < -numCards / 2) {
+                        pos += numCards;
+                    }
+                    
+                    let translateX = 0;
+                    let scale = 1.0;
+                    let opacity = 1.0; 
+                    let zIndex = 0;
+                    
+                    const absPos = Math.abs(pos);
+                    
+                    // ** تطبيق الشفافية والتحجيم بناءً على الموقع **
+                    if (absPos === 0) {
+                        scale = 1.05;
+                        opacity = 1.0;
+                        zIndex = 20;
+                        translateX = 0;
+                        card.style.pointerEvents = 'auto';
+
+                    } else if (absPos === 1) { 
+                        scale = 0.95;
+                        opacity = 0.65;
+                        zIndex = 5;
+                        // إزاحة أقل لتقريب الكروت الجانبية
+                        translateX = pos * totalCardOffset * 0.9; 
+                        card.style.pointerEvents = 'auto';
+
+                    } else if (absPos === 2) { 
+                        scale = 0.85;
+                        opacity = 0.3;
+                        zIndex = 2;
+                        // إزاحة أكبر لإبعاد الكروت البعيدة
+                        translateX = pos * totalCardOffset * 1.5; 
+                        card.style.pointerEvents = 'none';
+
+                    } else {
+                        // الكروت الأبعد من (±2)
+                        opacity = 0;
+                        scale = 0.8;
+                        zIndex = 0;
+                        translateX = pos * totalCardOffset;
+                        card.style.pointerEvents = 'none';
+                    }
+
+                    card.style.transition = isDragging ? 'none' : `all var(--slide-speed) var(--slide-easing)`;
+                    card.style.opacity = opacity;
+                    card.style.visibility = opacity > 0 ? 'visible' : 'hidden'; 
+                    card.style.transform = `translateX(${translateX + currentTranslate}px) scale(${scale})`;
+                    card.style.zIndex = zIndex;
+
+                    card.setAttribute('data-pos', pos);
+                });
+            }
+
+            function navigate(direction) {
+                currentIndex = (currentIndex + direction + filteredCards.length) % filteredCards.length;
+                currentTranslate = 0; 
+                updateSlider();
+            }
+
+            // 2. Swipe/Drag Functionality
+            function getPositionX(event) {
+                return event.type.includes('touch') ? event.touches[0].clientX : event.clientX;
+            }
+
+            function touchStart(event) {
+                if (filteredCards.length <= 1) return;
+                isDragging = true;
+                slider.classList.add('is-dragging');
+                startPos = getPositionX(event);
+                animationID = requestAnimationFrame(animation);
+                if (event.type === 'mousedown') event.preventDefault(); 
+            }
+
+            function touchMove(event) {
+                if (!isDragging) return;
+                
+                const currentX = getPositionX(event);
+                currentTranslate = currentX - startPos;
+                updateSlider(); 
+            }
+
+            function touchEnd() {
+                cancelAnimationFrame(animationID);
+                if (!isDragging) return;
+                
+                isDragging = false;
+                slider.classList.remove('is-dragging');
+
+                const movedBy = currentTranslate;
+                const threshold = (window.innerWidth / 8); 
+                
+                if (movedBy < -threshold) {
+                    navigate(1); // Swipe left (Next)
+                } else if (movedBy > threshold) {
+                    navigate(-1); // Swipe right (Previous)
+                } else {
+                    currentTranslate = 0;
+                    updateSlider();
+                }
+                currentTranslate = 0; 
+            }
+
+            function animation() {
+                if (isDragging) requestAnimationFrame(animation);
+            }
+
+            // 3. Initialization
+            prevBtn.addEventListener('click', () => navigate(-1));
+            nextBtn.addEventListener('click', () => navigate(1));
+
+            slider.addEventListener('mousedown', touchStart);
+            window.addEventListener('mouseup', touchEnd);
+            window.addEventListener('mousemove', touchMove);
+
+            slider.addEventListener('touchstart', touchStart);
+            slider.addEventListener('touchend', touchEnd);
+            slider.addEventListener('touchmove', touchMove);
+
+            // Initial load
+            updateSlider();
+            window.addEventListener('resize', updateSlider);
+            
+            // Fix active link on load
+            const currentPath = window.location.pathname.split("/").pop();
+            const navLinks = document.querySelectorAll('.navbar-nav .nav-link');
+            
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href').includes(currentPath)) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
